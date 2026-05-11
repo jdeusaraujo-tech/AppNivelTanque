@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0a1a2f" />
+  <title>JDVIRTUAL: CICLO COMPLETO TANQUE INDUSTRIAL</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+      min-height: 100vh;
+      padding: 12px;
+      color: #eef4ff;
+      /* FUNDO ANIMADO EM DEGRADÊ */
+      background: linear-gradient(135deg, #0b1c2c, #1a3a4f, #0f2a3a, #0b1c2c);
+      background-size: 400% 400%;
+      animation: gradientMove 12s ease infinite;
+      position: relative;
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 100% 100%; }
+      100% { background-position: 0% 0%; }
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    /* CARD PRINCIPAL COM O RELÓGIO */
+    .card-clock {
+      background: rgba(15, 35, 55, 0.65);
+      backdrop-filter: blur(10px);
+      border-radius: 32px;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(0, 255, 200, 0.3);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+
+    .titulo-principal {
+      font-size: 1.3rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #00ffcc;
+      text-shadow: 0 0 12px rgba(0,255,204,0.6);
+      letter-spacing: 1px;
+    }
+
+    /* RELÓGIO DIGITAL ESTILO TELA LCD */
+    .digital-clock {
+      background: #02121f;
+      border-radius: 24px;
+      padding: 12px 20px;
+      margin: 10px auto 5px;
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: inset 0 0 12px rgba(0,255,200,0.2), 0 4px 12px rgba(0,0,0,0.5);
+      border: 1px solid #00ccaa;
+      font-family: 'Courier New', 'Fira Code', monospace;
+    }
+
+    .time-digits {
+      font-size: 2.6rem;
+      font-weight: bold;
+      letter-spacing: 4px;
+      background: #000000aa;
+      padding: 6px 16px;
+      border-radius: 20px;
+      color: #0ff;
+      text-shadow: 0 0 6px #0ff, 0 0 2px #0aa;
+      font-family: 'Courier New', monospace;
+      backdrop-filter: blur(2px);
+    }
+
+    .date-display {
+      font-size: 0.9rem;
+      background: #05212b;
+      padding: 6px 12px;
+      border-radius: 40px;
+      color: #aaffdd;
+      letter-spacing: 1px;
+      font-weight: bold;
+    }
+
+    .clock-label {
+      font-size: 0.7rem;
+      color: #7dd3fc;
+      margin-top: 5px;
+      text-transform: uppercase;
+    }
+
+    .subtitulo {
+      font-size: 0.75rem;
+      text-align: center;
+      color: #bbf0ff;
+      margin-top: 6px;
+    }
+
+    .card {
+      background: rgba(15, 35, 55, 0.7);
+      backdrop-filter: blur(8px);
+      border-radius: 28px;
+      padding: 18px 16px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(0, 255, 200, 0.2);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .titulo {
+      font-size: 1.35rem;
+      font-weight: bold;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-left: 4px solid #0ff;
+      padding-left: 14px;
+    }
+
+    .tanque-visual {
+      background: #03101b;
+      border-radius: 36px;
+      height: 210px;
+      width: 100%;
+      position: relative;
+      border: 3px solid #2d8f8f;
+      overflow: hidden;
+      margin: 16px 0;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.6);
+    }
+
+    .nivel-agua {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(0deg, #00b4ff, #00e0ff);
+      transition: height 0.2s ease-out;
+      height: 0%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #000;
+      text-shadow: 0 0 4px white;
+      font-size: 1rem;
+    }
+
+    .info-nivel {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+      font-weight: bold;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .label-valor {
+      background: #01121e;
+      padding: 6px 12px;
+      border-radius: 60px;
+      font-family: monospace;
+      font-size: 0.9rem;
+    }
+
+    .alarmes-painel {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .alarme {
+      padding: 8px;
+      border-radius: 16px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 0.75rem;
+      transition: all 0.2s;
+    }
+
+    .alarme-normal { background: #1a472a; color: #a5d6a5; border-left: 4px solid #4caf50; }
+    .alarme-ativo { background: #ff6b35; color: #fff; border-left: 4px solid #ff0000; animation: piscar 0.8s infinite; }
+    .alarme-critico { background: #ff0000; color: #fff; border-left: 4px solid #ffffff; animation: piscar 0.4s infinite; }
+    
+    @keyframes piscar {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .grid-botoes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 12px;
+      margin: 15px 0;
+    }
+
+    button {
+      background: #1e3a4d;
+      border: none;
+      padding: 12px 8px;
+      border-radius: 60px;
+      font-weight: bold;
+      font-size: 0.85rem;
+      color: white;
+      cursor: pointer;
+      transition: all 0.1s linear;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      touch-action: manipulation;
+    }
+
+    button:active { transform: scale(0.96); background: #0f2c3c; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-manual { background: #ff9800; color: #1e1a0c; }
+    .btn-auto { background: #4caf50; }
+    .btn-reset { background: #f44336; }
+    .btn-simular { background: #9c27b0; }
+    .btn-valvula { background: #00acc1; }
+    .btn-valvula-saida { background: #ff6f00; }
+    .btn-bomba { background: #8bc34a; color: #1a3a2a; }
+    .modo-ativo { box-shadow: 0 0 0 2px #fff, 0 0 0 5px #ffc107; }
+
+    .status-panel {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+    .badge-ciclo {
+      background: #2196f3;
+      padding: 6px 12px;
+      border-radius: 28px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      text-align: center;
+    }
+    .grafico-container {
+      background: #02121f;
+      border-radius: 20px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    canvas {
+      background: #00121f;
+      border-radius: 16px;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .historico-box {
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.72rem;
+      background: #031a26;
+      border-radius: 18px;
+      padding: 8px;
+    }
+    .historico-item {
+      border-bottom: 1px solid #2c5a6e;
+      padding: 8px 5px;
+      font-family: monospace;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .flex-row {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .jdvirtual-footer {
+      text-align: center;
+      font-size: 0.7rem;
+      margin-top: 15px;
+      padding: 10px;
+      background: rgba(0,0,0,0.4);
+      border-radius: 20px;
+      color: #00ffcc;
+    }
+    .led-bomba {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    @media (max-width: 480px) {
+      .grid-botoes { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      button { padding: 10px 5px; font-size: 0.8rem; }
+      .card { padding: 14px; }
+      .info-nivel { font-size: 0.8rem; }
+      .time-digits { font-size: 1.8rem; letter-spacing: 2px; padding: 4px 10px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- CARD COM RELÓGIO DIGITAL E TÍTULO -->
+  <div class="card-clock">
+    <div class="titulo-principal">🏭 JDVIRTUAL: CICLO AUTOMÁTICO INDUSTRIAL</div>
+    <!-- RELÓGIO DIGITAL (estilo tela LCD) -->
+    <div class="digital-clock">
+      <div class="time-digits" id="relogioDigital">--:--:--</div>
+      <div class="date-display" id="dataAtual">--/--/----</div>
+    </div>
+    <div class="clock-label">⏱️ HORA OPERACIONAL - SISTEMA EM TEMPO REAL</div>
+    <div class="subtitulo">Enche até LAHH (1850L) → Drena até LALL (200L) → Reinício contínuo | Vazão enchimento 42L/s | Drenagem 35L/s</div>
+  </div>
+
+  <div class="card">
+    <div class="titulo">📊 PARÂMETROS DO TANQUE (2000L)</div>
+    <div class="tanque-visual">
+      <div class="nivel-agua" id="nivelBarra">0 L</div>
+    </div>
+    <div class="info-nivel">
+      <span>📊 Nível:</span><span class="label-valor" id="nivelNumerico">0 L</span>
+      <span>🚰 Válvula Entrada:</span><span class="label-valor" id="statusEntrada">🔴 FECHADA</span>
+      <span>💨 Válvula Saída:</span><span class="label-valor" id="statusSaida">🔴 FECHADA</span>
+      <span>⚙️ Modo:</span><span class="label-valor" id="modoStatus">AUTOMÁTICO</span>
+    </div>
+    <div class="info-nivel">
+      <span><span class="led-bomba" id="ledBombaIcon" style="background:#f44336;"></span> Bomba:</span>
+      <span class="label-valor" id="statusBomba">🔴 DESLIGADA</span>
+      <span>🔄 Fase Ciclo:</span>
+      <span class="label-valor" id="faseCiclo">⚪ PARADO</span>
+    </div>
+
+    <div class="alarmes-painel">
+      <div id="alarmeLALL" class="alarme alarme-normal">✅ LALL - Nível OK</div>
+      <div id="alarmeLAL" class="alarme alarme-normal">✅ LAL - Nível OK</div>
+      <div id="alarmeLAH" class="alarme alarme-normal">✅ LAH - Nível OK</div>
+      <div id="alarmeLAHH" class="alarme alarme-normal">✅ LAHH - Nível OK</div>
+    </div>
+    <div class="status-panel">
+      <div id="cicloInfo" class="badge-ciclo">🔁 Ciclo: Enchendo até LAHH</div>
+      <div id="segurancaStatus" class="badge-ciclo" style="background:#2c5a6e;">✅ Controle Ativo</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="titulo">🎛️ PAINEL DE CONTROLE JDVIRTUAL</div>
+    <div class="grid-botoes">
+      <button id="btnManual" class="btn-manual">🖐️ MODO MANUAL</button>
+      <button id="btnAuto" class="btn-auto">🤖 MODO AUTOMÁTICO</button>
+      <button id="btnReset" class="btn-reset">🔄 RESET TANQUE</button>
+      <button id="btnSimular" class="btn-simular">🎲 SIMULAR VARIAÇÃO</button>
+    </div>
+    <div class="flex-row">
+      <button id="btnAbrirEntrada" class="btn-valvula">🔓 ABRIR ENTRADA</button>
+      <button id="btnFecharEntrada" class="btn-valvula">🔒 FECHAR ENTRADA</button>
+    </div>
+    <div class="flex-row" style="margin-top: 10px;">
+      <button id="btnAbrirSaida" class="btn-valvula-saida">⬇️ ABRIR SAÍDA</button>
+      <button id="btnFecharSaida" class="btn-valvula-saida">⛔ FECHAR SAÍDA</button>
+    </div>
+    <div class="flex-row" style="margin-top: 10px;">
+      <button id="btnLigarBomba" class="btn-bomba">🟢 LIGAR BOMBA</button>
+      <button id="btnDesligarBomba" class="btn-bomba">🔴 DESLIGAR BOMBA</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="titulo">📈 TENDÊNCIA - NÍVEL (CICLO COMPLETO)</div>
+    <div class="grafico-container">
+      <canvas id="graficoTendencia" width="500" height="180" style="width:100%; height:auto; max-height:180px"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="titulo">📋 HISTÓRICO DINÂMICO</div>
+    <div class="historico-box" id="listaHistorico">
+      <div class="historico-item">✅ JDVIRTUAL inicializado - Ciclo Automático Completo ativo</div>
+    </div>
+  </div>
+  
+  <div class="jdvirtual-footer">
+    🧪 Ciclo: Nível < LAHH (1850) → ENCHE (Bomba ON / Entrada ABERTA / Saída FECHADA) | Nível ≥ LAHH → DRENA (Bomba OFF / Entrada FECHADA / Saída ABERTA) até LALL → REINÍCIO.
+  </div>
+</div>
+
+<script>
+  // ========= CONFIGURAÇÕES ==========
+  const CAPACIDADE = 2000;
+  const LALL_LIMIT = 200;    // Nível muito baixo (reinício do ciclo de enchimento)
+  const LAHH_LIMIT = 1850;   // Nível muito alto (aciona drenagem)
+  const VAZAO_ENCHIMENTO = 42;   // L/s quando bomba ligada e entrada aberta
+  const VAZAO_DRENAGEM = 35;      // L/s quando saída aberta
+
+  // Estado do sistema
+  let nivel = 200;            // Começa em LALL para iniciar enchimento automático
+  let modoAutomatico = true;  // Inicia em automático (padrão solicitado)
+  
+  // Atuadores
+  let bombaLigada = false;
+  let valvulaEntrada = false;
+  let valvulaSaida = false;
+  
+  // Controle de ciclo
+  let faseCiclo = "PARADO";   // ENCHENDO, DRENANDO, PARADO
+  let cicloMsg = "Aguardando";
+  
+  // Elementos DOM
+  const nivelBarra = document.getElementById('nivelBarra');
+  const nivelNumerico = document.getElementById('nivelNumerico');
+  const statusEntradaSpan = document.getElementById('statusEntrada');
+  const statusSaidaSpan = document.getElementById('statusSaida');
+  const modoStatusSpan = document.getElementById('modoStatus');
+  const statusBombaSpan = document.getElementById('statusBomba');
+  const faseCicloSpan = document.getElementById('faseCiclo');
+  const cicloInfoDiv = document.getElementById('cicloInfo');
+  const ledBombaIcon = document.getElementById('ledBombaIcon');
+  
+  // Alarmes
+  const alarmeLALL = document.getElementById('alarmeLALL');
+  const alarmeLAL = document.getElementById('alarmeLAL');
+  const alarmeLAH = document.getElementById('alarmeLAH');
+  const alarmeLAHH = document.getElementById('alarmeLAHH');
+  
+  // Botões
+  const btnManual = document.getElementById('btnManual');
+  const btnAuto = document.getElementById('btnAuto');
+  const btnReset = document.getElementById('btnReset');
+  const btnSimular = document.getElementById('btnSimular');
+  const btnAbrirEntrada = document.getElementById('btnAbrirEntrada');
+  const btnFecharEntrada = document.getElementById('btnFecharEntrada');
+  const btnAbrirSaida = document.getElementById('btnAbrirSaida');
+  const btnFecharSaida = document.getElementById('btnFecharSaida');
+  const btnLigarBomba = document.getElementById('btnLigarBomba');
+  const btnDesligarBomba = document.getElementById('btnDesligarBomba');
+  
+  // Gráfico
+  const canvas = document.getElementById('graficoTendencia');
+  let ctx = canvas.getContext('2d');
+  let historicoNiveis = [];
+  let intervaloSimulacao = null;
+  let loopPrincipal = null;
+  
+  // ---------- RELÓGIO DIGITAL ----------
+  function atualizarRelogio() {
+    const agora = new Date();
+    const horas = agora.getHours().toString().padStart(2, '0');
+    const minutos = agora.getMinutes().toString().padStart(2, '0');
+    const segundos = agora.getSeconds().toString().padStart(2, '0');
+    const relogioStr = `${horas}:${minutos}:${segundos}`;
+    const dia = agora.getDate().toString().padStart(2, '0');
+    const mes = (agora.getMonth()+1).toString().padStart(2, '0');
+    const ano = agora.getFullYear();
+    const dataStr = `${dia}/${mes}/${ano}`;
+    const relogioElement = document.getElementById('relogioDigital');
+    const dataElement = document.getElementById('dataAtual');
+    if(relogioElement) relogioElement.innerText = relogioStr;
+    if(dataElement) dataElement.innerText = dataStr;
+  }
+  setInterval(atualizarRelogio, 200);
+  atualizarRelogio();
+  
+  // ========= FUNÇÕES AUXILIARES ==========
+  function adicionarHistorico(mensagem, tipo = 'info') {
+    const historicoDiv = document.getElementById('listaHistorico');
+    const novoItem = document.createElement('div');
+    novoItem.className = 'historico-item';
+    const timestamp = new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    const emoji = tipo === 'alerta' ? '⚠️' : (tipo === 'critico' ? '🔴' : '✅');
+    novoItem.innerHTML = `<span>${timestamp}</span><span>${emoji} ${mensagem}</span>`;
+    historicoDiv.prepend(novoItem);
+    while(historicoDiv.children.length > 55) historicoDiv.removeChild(historicoDiv.lastChild);
+  }
+  
+  // Aplica lógica do ciclo automático conforme tabela: 
+  // 1) Enchimento: se modo automático e nível < LAHH -> Bomba ligada, Entrada aberta, Saída fechada
+  // 2) Se nível >= LAHH -> desliga bomba, fecha entrada, abre saída (drenagem)
+  // 3) Drenagem ativa enquanto nível > LALL -> mantém saída aberta, bomba desligada, entrada fechada
+  // 4) Reinício: nível <= LALL -> liga bomba, abre entrada, fecha saída (volta enchimento)
+  function aplicarLogicaCicloAutomatico() {
+    if (!modoAutomatico) return;
+    
+    // Lógica de transição automática de estado
+    if (nivel >= LAHH_LIMIT) {
+      // Parada enchimento e início drenagem
+      if (bombaLigada) bombaLigada = false;
+      if (valvulaEntrada) valvulaEntrada = false;
+      if (!valvulaSaida) {
+        valvulaSaida = true;
+        adicionarHistorico(`LAHH atingido (${Math.floor(nivel)}L) → Parada enchimento → Drenagem iniciada (Saída ABERTA)`, "critico");
+      }
+      faseCiclo = "DRENANDO";
+      cicloMsg = "💧 DRENANDO até LALL";
+    } 
+    else if (nivel <= LALL_LIMIT) {
+      // Reinício: nível muito baixo, ativa enchimento completo
+      if (!bombaLigada) bombaLigada = true;
+      if (!valvulaEntrada) valvulaEntrada = true;
+      if (valvulaSaida) {
+        valvulaSaida = false;
+        adicionarHistorico(`LALL atingido (${Math.floor(nivel)}L) → REINÍCIO do ciclo: Bomba LIGADA / Entrada ABERTA / Saída FECHADA`, "alerta");
+      }
+      faseCiclo = "ENCHENDO";
+      cicloMsg = "⬆️ ENCHENDO até LAHH (1850L)";
+    }
+    else {
+      // Nível intermediário: manter consistência do estado de acordo com faseCiclo
+      if (faseCiclo === "ENCHENDO") {
+        if (!bombaLigada) bombaLigada = true;
+        if (!valvulaEntrada) valvulaEntrada = true;
+        if (valvulaSaida) valvulaSaida = false;
+      } 
+      else if (faseCiclo === "DRENANDO") {
+        if (bombaLigada) bombaLigada = false;
+        if (valvulaEntrada) valvulaEntrada = false;
+        if (!valvulaSaida) valvulaSaida = true;
+      } 
+      else {
+        // segurança: define como enchimento se nível ok
+        if (nivel < LAHH_LIMIT && nivel > LALL_LIMIT && !valvulaSaida && !bombaLigada) {
+          bombaLigada = true;
+          valvulaEntrada = true;
+          faseCiclo = "ENCHENDO";
+          cicloMsg = "⬆️ ENCHENDO";
+        }
+      }
+    }
+    
+    // Atualiza display da fase
+    if (faseCiclo === "ENCHENDO") {
+      faseCicloSpan.innerHTML = "⬆️ ENCHENDO";
+      cicloInfoDiv.innerHTML = "⬆️ Ciclo: ENCHENDO até LAHH (1850L)";
+      cicloInfoDiv.style.background = "#4caf50";
+    } else if (faseCiclo === "DRENANDO") {
+      faseCicloSpan.innerHTML = "💧 DRENANDO";
+      cicloInfoDiv.innerHTML = "💧 Ciclo: DRENANDO até LALL (200L)";
+      cicloInfoDiv.style.background = "#ff6f00";
+    } else {
+      faseCicloSpan.innerHTML = "⚪ PARADO";
+      cicloInfoDiv.innerHTML = "⚪ Manual / Aguardando";
+      cicloInfoDiv.style.background = "#2196f3";
+    }
+    
+    atualizarInterfaceAtuadores();
+  }
+  
+  // Função de dinâmica de vazão enchimento/drenagem
+  function aplicarDinamicaVazao() {
+    let delta = 0;
+    // ENCHIMENTO: bomba ligada E válvula entrada aberta (fluxo de entrada)
+    if (bombaLigada && valvulaEntrada) {
+      delta += VAZAO_ENCHIMENTO;
+    }
+    // DRENAGEM: válvula saída aberta causa perda de volume
+    if (valvulaSaida) {
+      delta -= VAZAO_DRENAGEM;
+    }
+    
+    if (delta !== 0) {
+      let novoNivel = nivel + delta;
+      novoNivel = Math.min(CAPACIDADE, Math.max(0, novoNivel));
+      if (Math.abs(novoNivel - nivel) > 0.01) {
+        nivel = novoNivel;
+        // verifica limites extremos por segurança
+        if (nivel >= CAPACIDADE) nivel = CAPACIDADE;
+        if (nivel <= 0) nivel = 0;
+      }
+    }
+    
+    // Após alterar nível, aplica lógica automática de controle (ciclo)
+    if (modoAutomatico) {
+      aplicarLogicaCicloAutomatico();
+    }
+    
+    atualizarInterfaceGeral();
+    registrarHistoricoTransicoesImportantes();
+  }
+  
+  let ultimoNivelRegistrado = -1;
+  function registrarHistoricoTransicoesImportantes() {
+    if (!modoAutomatico) return;
+    // verifica eventos críticos
+    if (nivel >= LAHH_LIMIT && ultimoNivelRegistrado < LAHH_LIMIT) {
+      adicionarHistorico(`🔴 ALARME LAHH: Nível ${Math.floor(nivel)}L → DRENAGEM forçada`, "critico");
+    }
+    if (nivel <= LALL_LIMIT && ultimoNivelRegistrado > LALL_LIMIT) {
+      adicionarHistorico(`🟢 ALARME LALL: Nível ${Math.floor(nivel)}L → REINÍCIO do CICLO (Enchimento)`, "alerta");
+    }
+    ultimoNivelRegistrado = nivel;
+  }
+  
+  // Atualiza toda interface: níveis, válvulas, bomba, alarmes
+  function atualizarInterfaceGeral() {
+    const percentual = (nivel / CAPACIDADE) * 100;
+    nivelBarra.style.height = percentual + '%';
+    nivelBarra.innerHTML = `${Math.floor(nivel)} L`;
+    nivelNumerico.innerText = `${Math.floor(nivel)} L / ${CAPACIDADE} L`;
+    statusEntradaSpan.innerHTML = valvulaEntrada ? '🟢 ABERTA' : '🔴 FECHADA';
+    statusSaidaSpan.innerHTML = valvulaSaida ? '🟡 ABERTA' : '🔴 FECHADA';
+    modoStatusSpan.innerHTML = modoAutomatico ? '🤖 AUTOMÁTICO' : '🖐️ MANUAL';
+    statusBombaSpan.innerHTML = bombaLigada ? '🟢 LIGADA' : '🔴 DESLIGADA';
+    ledBombaIcon.style.background = bombaLigada ? '#4caf50' : '#f44336';
+    
+    if(modoAutomatico) {
+      btnAuto.classList.add('modo-ativo');
+      btnManual.classList.remove('modo-ativo');
+    } else {
+      btnManual.classList.add('modo-ativo');
+      btnAuto.classList.remove('modo-ativo');
+    }
+    
+    const lallAtivo = nivel <= LALL_LIMIT;
+    const lalAtivo = nivel <= 500 && nivel > LALL_LIMIT;
+    const lahAtivo = nivel >= 1500 && nivel < LAHH_LIMIT;
+    const lahhAtivo = nivel >= LAHH_LIMIT;
+    
+    function setAlarm(el, ativo, textoNormal, textoAtivo, crit=false) {
+      if(ativo) {
+        el.className = crit ? "alarme alarme-critico" : "alarme alarme-ativo";
+        el.innerHTML = `⚠️ ${textoAtivo}`;
+      } else {
+        el.className = "alarme alarme-normal";
+        el.innerHTML = `✅ ${textoNormal}`;
+      }
+    }
+    setAlarm(alarmeLALL, lallAtivo, "LALL - Nível Normal", "🔴 LALL - Muito Baixo!", true);
+    setAlarm(alarmeLAL, lalAtivo, "LAL - Nível OK", "⚠️ LAL - Nível Baixo", false);
+    setAlarm(alarmeLAH, lahAtivo, "LAH - Nível OK", "⚠️ LAH - Nível Alto", false);
+    setAlarm(alarmeLAHH, lahhAtivo, "LAHH - Nível OK", "🔴 LAHH - Muito Alto! Drenagem", true);
+  }
+  
+  function atualizarInterfaceAtuadores() {
+    statusEntradaSpan.innerHTML = valvulaEntrada ? '🟢 ABERTA' : '🔴 FECHADA';
+    statusSaidaSpan.innerHTML = valvulaSaida ? '🟡 ABERTA' : '🔴 FECHADA';
+    statusBombaSpan.innerHTML = bombaLigada ? '🟢 LIGADA' : '🔴 DESLIGADA';
+    ledBombaIcon.style.background = bombaLigada ? '#4caf50' : '#f44336';
+  }
+  
+  // Gráfico
+  function atualizarGrafico() {
+    if (!ctx) return;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    canvas.width = w;
+    canvas.height = h;
+    ctx.clearRect(0, 0, w, h);
+    if (historicoNiveis.length < 2) return;
+    const step = w / 38;
+    ctx.beginPath();
+    ctx.strokeStyle = '#0ff';
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i < historicoNiveis.length; i++) {
+      let x = i * step;
+      let y = h - (historicoNiveis[i] / CAPACIDADE) * h;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(0,200,255,0.15)';
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.fill();
+    ctx.setLineDash([5,5]);
+    ctx.strokeStyle = '#ffaa44';
+    ctx.lineWidth = 1.2;
+    let yLAH = h - (1500 / CAPACIDADE) * h;
+    ctx.beginPath(); ctx.moveTo(0, yLAH); ctx.lineTo(w, yLAH); ctx.stroke();
+    ctx.fillStyle = '#ffaa77'; ctx.fillText("LAH(1500)", 5, yLAH-2);
+    let yLAHH = h - (LAHH_LIMIT / CAPACIDADE) * h;
+    ctx.beginPath(); ctx.moveTo(0, yLAHH); ctx.lineTo(w, yLAHH); ctx.strokeStyle = '#ff0000'; ctx.stroke();
+    ctx.fillStyle = '#ff8888'; ctx.fillText("LAHH(1850)", w-70, yLAHH-3);
+    let yLALL = h - (LALL_LIMIT / CAPACIDADE) * h;
+    ctx.beginPath(); ctx.moveTo(0, yLALL); ctx.lineTo(w, yLALL); ctx.strokeStyle = '#ff6666'; ctx.stroke();
+    ctx.fillStyle = '#ffaa66'; ctx.fillText("LALL(200)", 5, yLALL-2);
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#0ff'; ctx.fillText("JDVIRTUAL", w-55, 12);
+    ctx.fillText("2000L", w-45, 25);
+  }
+  
+  function registrarHistoricoNivel() {
+    historicoNiveis.push(nivel);
+    if(historicoNiveis.length > 40) historicoNiveis.shift();
+    atualizarGrafico();
+  }
+  
+  // Comandos manuais
+  function ligarBombaManual() { if(modoAutomatico) { adicionarHistorico("Modo Automático ativo, desative para controle manual", "alerta"); return; } bombaLigada = true; adicionarHistorico("Bomba LIGADA (Manual)", "info"); atualizarInterfaceGeral(); }
+  function desligarBombaManual() { if(modoAutomatico) { adicionarHistorico("Modo Automático ativo", "alerta"); return; } bombaLigada = false; adicionarHistorico("Bomba DESLIGADA (Manual)", "info"); atualizarInterfaceGeral(); }
+  function abrirEntradaManual() { if(modoAutomatico) { adicionarHistorico("Modo Automático ativo", "alerta"); return; } valvulaEntrada = true; adicionarHistorico("Válvula ENTRADA aberta", "info"); atualizarInterfaceGeral(); }
+  function fecharEntradaManual() { if(modoAutomatico) { adicionarHistorico("Modo Automático ativo", "alerta"); return; } valvulaEntrada = false; adicionarHistorico("Válvula ENTRADA fechada", "info"); atualizarInterfaceGeral(); }
+  function abrirSaidaManual() { if(modoAutomatico) { adicionarHistorico("Modo Automático ativo", "alerta"); return; } valvulaSaida = true; adicionarHistorico("Válvula SAÍDA aberta", "info"); atualizarInterfaceGeral(); }
+  function fecharSaidaManual() { if(modoAutomatico) { adicionarHistorico("Modo Automático ativo", "alerta"); return; } valvulaSaida = false; adicionarHistorico("Válvula SAÍDA fechada", "info"); atualizarInterfaceGeral(); }
+  
+  function resetSistema() {
+    nivel = 0;
+    valvulaEntrada = false;
+    valvulaSaida = false;
+    bombaLigada = false;
+    if(modoAutomatico) {
+      faseCiclo = "PARADO";
+      aplicarLogicaCicloAutomatico();
+    } else {
+      faseCiclo = "PARADO";
+      faseCicloSpan.innerHTML = "⚪ PARADO";
+      cicloInfoDiv.innerHTML = "🔄 Manual - Resetado";
+    }
+    atualizarInterfaceGeral();
+    adicionarHistorico("RESET: Tanque zerado, ciclo reiniciado automaticamente", "alerta");
+    registrarHistoricoNivel();
+  }
+  
+  function simularVariacao() {
+    if(intervaloSimulacao) {
+      clearInterval(intervaloSimulacao);
+      intervaloSimulacao = null;
+      adicionarHistorico("Simulação finalizada", "info");
+      return;
+    }
+    adicionarHistorico("SIMULAÇÃO ATIVADA: variação aleatória por 15 passos", "alerta");
+    let passos = 0;
+    intervaloSimulacao = setInterval(() => {
+      if(passos >= 16) { clearInterval(intervaloSimulacao); intervaloSimulacao=null; adicionarHistorico("Simulação concluída", "info"); return; }
+      let deltaRand = (Math.random() * 180) - 70;
+      let novo = nivel + deltaRand;
+      novo = Math.min(CAPACIDADE, Math.max(0, novo));
+      nivel = novo;
+      if(modoAutomatico) aplicarLogicaCicloAutomatico();
+      atualizarInterfaceGeral();
+      registrarHistoricoNivel();
+      passos++;
+    }, 800);
+  }
+  
+  function setModoManual() { if(!modoAutomatico) return; modoAutomatico = false; faseCiclo = "PARADO"; faseCicloSpan.innerHTML = "⚪ PARADO"; cicloInfoDiv.innerHTML = "🖐️ Modo Manual - Controle direto"; adicionarHistorico("Modo MANUAL ativado", "info"); atualizarInterfaceGeral(); }
+  function setModoAutomatico() { if(modoAutomatico) return; modoAutomatico = true; adicionarHistorico("Modo AUTOMÁTICO ativado → Ciclo Contínuo (Enche até 1850L, Drena até 200L)", "info"); aplicarLogicaCicloAutomatico(); atualizarInterfaceGeral(); registrarHistoricoNivel(); }
+  
+  function loopSegundo() {
+    aplicarDinamicaVazao();
+    registrarHistoricoNivel();
+  }
+  
+  function iniciarSistema() {
+    modoAutomatico = true;
+    nivel = 200;
+    valvulaEntrada = false;
+    valvulaSaida = false;
+    bombaLigada = false;
+    aplicarLogicaCicloAutomatico();
+    atualizarInterfaceGeral();
+    for(let i=0;i<15;i++) historicoNiveis.push(nivel);
+    atualizarGrafico();
+    if(loopPrincipal) clearInterval(loopPrincipal);
+    loopPrincipal = setInterval(() => loopSegundo(), 1000);
+    adicionarHistorico("Sistema JDVIRTUAL - Ciclo Industrial Automático ATIVO | Enchimento 42L/s / Drenagem 35L/s", "info");
+  }
+  
+  // eventos
+  btnManual.addEventListener('click', setModoManual);
+  btnAuto.addEventListener('click', setModoAutomatico);
+  btnReset.addEventListener('click', resetSistema);
+  btnSimular.addEventListener('click', simularVariacao);
+  btnAbrirEntrada.addEventListener('click', abrirEntradaManual);
+  btnFecharEntrada.addEventListener('click', fecharEntradaManual);
+  btnAbrirSaida.addEventListener('click', abrirSaidaManual);
+  btnFecharSaida.addEventListener('click', fecharSaidaManual);
+  btnLigarBomba.addEventListener('click', ligarBombaManual);
+  btnDesligarBomba.addEventListener('click', desligarBombaManual);
+  window.addEventListener('resize', () => atualizarGrafico());
+  
+  iniciarSistema();
+</script>
+</body>
+</html>
